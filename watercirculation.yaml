@@ -1,0 +1,40 @@
+esphome:
+  name: watercirculation
+  platform: ESP8266
+  board: esp8285
+
+wifi:
+  ssid: "Czarna Dziura"
+  password: "st0in@st@cjil0k0m0tyw@"
+
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: "Watercirculation"
+    password: "oUykUF145tbe"
+
+captive_portal:
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+  password: "mztemztykz"
+
+ota:
+  password: "mztemztykz"
+
+binary_sensor:
+  - platform: gpio
+    pin:
+      number: GPIO0
+      mode: INPUT_PULLUP
+      inverted: True
+    name: "Water Circulation Button"
+  - platform: status
+    name: "Water Circulation Status"
+
+switch:
+  - platform: gpio
+    name: "Water Circulation Relay"
+    pin: GPIO12
