@@ -31,6 +31,8 @@ binary_sensor:
       mode: INPUT_PULLUP
       inverted: True
     name: "Water Circulation Button"
+    on_press:
+      - switch.toggle: relay
   - platform: status
     name: "Water Circulation Status"
 
@@ -38,3 +40,35 @@ switch:
   - platform: gpio
     name: "Water Circulation Relay"
     pin: GPIO12
+    id: relay
+
+time:
+  - platform: homeassistant
+    id: homeassistant_time
+    on_time:
+      # Check every 15 minutes
+      - seconds: 0
+        minutes: 0/15
+        then:
+          - lambda: |-
+              auto now = id(homeassistant_time).now();
+              // 6:30-9:45 or 15:00-21:45
+              auto commonHours = (now.hour == 6 && now.minute >= 30) || (now.hour > 6 && now.hour < 10) || (now.hour > 14 && now.hour < 22);
+              // Sat/Sun
+              auto nonWorkingDays = (now.day_of_week == 1 || now.day_of_week == 7);
+              // Sat/Sun, from 10:00-14:45
+              auto nonWorkingDaysMidDay = nonWorkingDays && (now.hour >= 10 && now.hour <= 14);
+              // Weekend = Fri, Sat or Sun
+              auto weekend =  (now.day_of_week == 6) || nonWorkingDays;
+              // Weekend, 22:00-22:45
+              auto weekendEvening = (weekend && now.hour > 21 && now.hour < 23);
+
+              if (commonHours || weekendEvening || nonWorkingDaysMidDay) {
+                id(relay).turn_on();
+              }
+
+      # Schedule for turning the relay off 2,17,32,47 past every hour, regardless of how it was turned on
+      - seconds: 0
+        minutes: 2/15
+        then:
+          - switch.turn_off: relay
