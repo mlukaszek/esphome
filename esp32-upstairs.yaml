@@ -1,0 +1,63 @@
+esphome:
+    name: esp32_upstairs
+    platform: ESP32
+    board: nodemcu-32s
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: "ESP32 Upstairs"
+    password: "ZxIkFPAoonoy4OWPn4Me"
+
+captive_portal:
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+  password: !secret homeassistant_api_password
+
+ota:
+  password: !secret ota_password
+
+esp32_ble_tracker:
+
+# 58:2D:34:3A:CB:53 - Asia
+# 58:2D:34:3A:C8:EF - Gościnny
+# 58:2D:34:3A:C2:FC - Aga
+
+sensor:
+  - platform: xiaomi_lywsdcgq
+    mac_address: 58:2D:34:3A:C2:FC
+    temperature:
+      id: temperatura_pokoj_agi
+      name: Temperatura Pokój Agi
+    battery_level:
+      name: "Czujnik w pokoju Agi - Poziom baterii"
+    humidity:
+      id: wilgotnosc_pokoj_agi
+      name: Wilgotność Pokój Agi
+  - platform: xiaomi_lywsdcgq
+    mac_address: 58:2D:34:3A:CB:53
+    temperature:
+      id: temperatura_pokoj_asi
+      name: Temperatura Pokój Asi
+    humidity:
+      id: wilgotnosc_pokoj_asi
+      name: Wilgotność Pokój Asi
+    battery_level:
+      name: "Czujnik w pokoju Asi - Poziom baterii"
+  - platform: xiaomi_lywsdcgq
+    mac_address: 58:2D:34:3A:C8:EF
+    temperature:
+      id: temperatura_pokoj_goscinny
+      name: Temperatura Pokój gościnny
+    humidity:
+      id: wilgotnosc_pokoj_goscinny
+      name: Wilgotność Pokój gościnny
+    battery_level:
+      name: "Czujnik w pokoju gościnnym - Poziom baterii"
