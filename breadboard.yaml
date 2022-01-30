@@ -1,0 +1,64 @@
+esphome:
+  name: breadboard
+  platform: ESP8266
+  board: d1_mini
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: "Breadboard"
+    password: "rHLqXH4fTtrkVd2c"
+
+captive_portal:
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+  password: !secret homeassistant_api_password
+
+ota:
+  password: !secret ota_password
+
+i2c:
+  sda: D2
+  scl: D1
+
+font:
+  - file: "fonts/CloneMachine.ttf"
+    id: clonemachine
+    size: 20
+
+display:
+  - platform: ssd1306_i2c
+    model: SSD1306_128X64
+    rotation: 180
+    lambda: |-
+      it.print(0, 0, id(clonemachine), "Hello World!");
+
+mcp23017:
+  - id: expander
+    address: 0x20
+
+switch:
+  - platform: gpio
+    name: "A0"
+    pin:
+      mcp23xxx: expander
+      number: 0
+      mode:
+        output: true
+
+binary_sensor:
+  - platform: gpio
+    name: "B0"
+    pin:
+      mcp23xxx: expander
+      number: 8
+      mode:
+        input: true
+        pullup: true
