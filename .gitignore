@@ -9,3 +9,4 @@
 **/platformio.ini
 **/partitions.csv
 /secrets.yaml
+**/.DS_Store
