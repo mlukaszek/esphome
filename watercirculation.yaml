@@ -42,6 +42,15 @@ switch:
     pin: GPIO12
     id: relay
 
+select:
+  - platform: template
+    id: schedule
+    name: "Water Circulation Schedule"
+    optimistic: True
+    options:
+      - "Active"
+      - "Inactive"
+
 time:
   - platform: homeassistant
     id: homeassistant_time
@@ -51,6 +60,10 @@ time:
         minutes: 0/15
         then:
           - lambda: |-
+              if (id(schedule).active_index() > 0) {
+                ESP_LOGI("main", "Water circulation schedule inactive");
+                return;
+              }
               auto now = id(homeassistant_time).now();
               // 6:30-9:45 or 15:00-21:45
               auto commonHours = (now.hour == 6 && now.minute >= 30) || (now.hour > 6 && now.hour < 10) || (now.hour > 14 && now.hour < 22);
@@ -71,4 +84,7 @@ time:
       - seconds: 0
         minutes: 2/15
         then:
-          - switch.turn_off: relay
+          - lambda: |-
+              if (id(schedule).active_index() == 0) {
+                id(relay).turn_off();
+              }
