@@ -1,6 +1,7 @@
 esphome:
   name: watercirculation
-  platform: ESP8266
+
+esp8266:
   board: esp8285
 
 wifi:
@@ -19,10 +20,12 @@ logger:
 
 # Enable Home Assistant API
 api:
-  password: !secret homeassistant_api_password
+  encryption:
+    key: "yScnk2dB+qO7BwLZOxlSg8SS/TBNhlyDy656iI3/gdg="
 
 ota:
-  password: !secret ota_password
+  - platform: esphome
+    password: !secret ota_password
 
 binary_sensor:
   - platform: gpio
@@ -42,6 +45,27 @@ switch:
     pin: GPIO12
     id: relay
 
+globals:
+  - id: last_scheduled_run_end
+    type: uint32_t
+    restore_value: no
+    initial_value: '0'
+  - id: scheduled_run_completed
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+
+script:
+  - id: scheduled_run
+    mode: single
+    then:
+      - switch.turn_on: relay
+      - delay: 5min
+      - switch.turn_off: relay
+      - lambda: |-
+          id(last_scheduled_run_end) = millis();
+          id(scheduled_run_completed) = true;
+
 select:
   - platform: template
     id: schedule
@@ -55,9 +79,9 @@ time:
   - platform: homeassistant
     id: homeassistant_time
     on_time:
-      # Check every 15 minutes
+      # Check every 5 minutes; scheduled runs are followed by a 45-minute cooldown.
       - seconds: 0
-        minutes: 0/15
+        minutes: 0/5
         then:
           - lambda: |-
               if (id(schedule).active_index() > 0) {
@@ -77,14 +101,9 @@ time:
               auto weekendEvening = (weekend && now.hour > 21 && now.hour < 23);
 
               if (commonHours || weekendEvening || nonWorkingDaysMidDay) {
-                id(relay).turn_on();
-              }
-
-      # Schedule for turning the relay off 2,17,32,47 past every hour, regardless of how it was turned on
-      - seconds: 0
-        minutes: 2/15
-        then:
-          - lambda: |-
-              if (id(schedule).active_index() == 0) {
-                id(relay).turn_off();
+                const bool cooldownComplete = !id(scheduled_run_completed) ||
+                    static_cast<uint32_t>(millis() - id(last_scheduled_run_end)) >= 2700000UL;
+                if (cooldownComplete && !id(scheduled_run).is_running()) {
+                  id(scheduled_run).execute();
+                }
               }
