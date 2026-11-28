@@ -19,10 +19,12 @@ logger:
 
 # Enable Home Assistant API
 api:
-  password: !secret homeassistant_api_password
+  encryption:
+    key: WoFuXGfAaSXaqA4zToFR+EchA6CeM+PlpL/Tj8JRG7U=
 
 ota:
-  password: !secret ota_password
+  - platform: esphome
+    password: !secret ota_password
 
 esp32_ble_tracker:
 
